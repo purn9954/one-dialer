@@ -2913,4 +2913,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appLockedHint => 'استخدم البصمة أو الوجه أو قفل الشاشة لفتحه';
+
+  @override
+  String get crashUsageReports => 'تقارير الأعطال والاستخدام';
+
+  @override
+  String get crashUsageReportsSubtitle => 'إرسال بيانات مجهولة عن الأعطال والبطء والاستخدام للمساعدة في إصلاح الأخطاء';
 }

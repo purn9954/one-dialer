@@ -2908,4 +2908,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get appLockedHint =>
       'Usa impronta, volto o blocco schermo per aprirlo';
+
+  @override
+  String get crashUsageReports => 'Segnalazioni di arresti anomali e utilizzo';
+
+  @override
+  String get crashUsageReportsSubtitle => 'Invia dati anonimi su arresti anomali, rallentamenti e utilizzo per correggere i bug';
 }

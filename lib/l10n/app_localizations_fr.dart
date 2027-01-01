@@ -2912,4 +2912,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get appLockedHint =>
       'Utilisez votre empreinte, votre visage ou le verrouillage de l\'écran pour l\'ouvrir';
+
+  @override
+  String get crashUsageReports => 'Rapports de plantage et d\'utilisation';
+
+  @override
+  String get crashUsageReportsSubtitle => 'Envoyer des données anonymes de plantage, de ralentissement et d\'utilisation pour corriger les bugs';
 }

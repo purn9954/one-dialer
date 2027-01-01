@@ -2912,4 +2912,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get appLockedHint =>
       'Usa tu huella, cara o bloqueo de pantalla para abrirlo';
+
+  @override
+  String get crashUsageReports => 'Informes de fallos y uso';
+
+  @override
+  String get crashUsageReportsSubtitle => 'Enviar datos anónimos de fallos, lentitud y uso para ayudar a corregir errores';
 }

@@ -2914,4 +2914,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get appLockedHint =>
       'Mit Fingerabdruck, Gesicht oder Displaysperre öffnen';
+
+  @override
+  String get crashUsageReports => 'Absturz- & Nutzungsberichte';
+
+  @override
+  String get crashUsageReportsSubtitle => 'Anonyme Absturz-, Verlangsamungs- und Nutzungsdaten zur Fehlerbehebung senden';
 }

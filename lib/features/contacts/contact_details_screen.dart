@@ -596,10 +596,13 @@ class _ContactDetailsScreenState extends State<ContactDetailsScreen> {
         _ValueRow(
           label: l10n.website,
           value: w.url,
-          onTap: () => openOrToast(
-            context,
-            () => _bridge.openSystemSettings('url:${w.url.contains('://') ? w.url : 'https://${w.url}'}'),
-          ),
+          onTap: () {
+            final raw = w.url.trim();
+            final target = raw.contains('://') ? raw : 'https://$raw';
+            final scheme = Uri.tryParse(target)?.scheme.toLowerCase();
+            if (scheme != 'http' && scheme != 'https') return;
+            openOrToast(context, () => _bridge.openSystemSettings('url:$target'));
+          },
         ),
       for (final r in c.relations) _ValueRow(label: labelDisplay(l10n, labelText(r.label)), value: r.name),
       for (final n in notes) _ValueRow(label: l10n.notes, value: n),

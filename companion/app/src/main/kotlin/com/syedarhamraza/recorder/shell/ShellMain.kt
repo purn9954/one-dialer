@@ -51,6 +51,10 @@ object ShellMain {
     enum class Request { PING, PCM, QUIT, HIDE, SHOW, USB_ON, USB_OFF, INSTALL, LOG }
 
     private const val MAX_APK = 100L * 1024 * 1024
+    private const val RECORDER_PACKAGE = "com.syedarhamraza.onedialer.recorder"
+    private const val MAX_LOG_BYTES = 128 * 1024
+    private val logBuffer = ArrayDeque<String>()
+    private var logBytes = 0
 
     /** `<token> ping|pcm|quit|hide|show|usb|nousb|log`, or `<token> install <bytes>`: anything else, or a wrong token, is dropped. */
     fun parse(line: String?, token: String): Request? {
@@ -76,8 +80,15 @@ object ShellMain {
     @JvmStatic
     fun main(args: Array<String>) {
         val port = args.getOrNull(0)?.toIntOrNull() ?: return
-        val token = args.getOrNull(1)?.takeIf { it.length >= 32 } ?: return
-        val apk = args.getOrNull(2)?.let(::File) ?: return
+        val (token, apk) = when {
+            args.size >= 3 -> args[1] to File(args[2])
+            args.size == 2 -> {
+                val stdinToken = System.`in`.bufferedReader().readLine()?.trim().orEmpty()
+                stdinToken to File(args[1])
+            }
+            else -> return
+        }
+        if (token.length < 32) return
         Thread.setDefaultUncaughtExceptionHandler { _, e ->
             log("crash: ${e.stackTraceToString()}")
             exitProcess(1)
@@ -126,7 +137,7 @@ object ShellMain {
         val request = parse(line, token)
         if (request == null) log("refused a request")
         when (request) {
-            Request.INSTALL -> install(it, size(line!!)!!)
+            Request.INSTALL -> install(it, size(line!!)!!, context)
             Request.PING -> it.getOutputStream().write("ok\n".toByteArray())
             Request.PCM -> {
                 it.soTimeout = 0
@@ -138,34 +149,43 @@ object ShellMain {
             Request.SHOW -> if (settings("development_settings_enabled", 1).also { done -> log("show: $done") }) ok(it)
             Request.USB_ON -> if (settings("adb_enabled", 1).also { done -> log("USB debugging on: $done") }) ok(it)
             Request.USB_OFF -> if (settings("adb_enabled", 0).also { done -> log("USB debugging off: $done") }) ok(it)
-            Request.LOG -> it.getOutputStream().write(runCatching { File(LOG_PATH).readBytes() }.getOrDefault(ByteArray(0)))
+            Request.LOG -> it.getOutputStream().write(readLogs().toByteArray(Charsets.UTF_8))
             null -> {}
         }
     }
 
-    /** Where ShellHelper sends stderr; read back for Request.LOG. */
-    const val LOG_PATH = "/data/local/tmp/one-recorder.log"
+    private fun log(message: String) {
+        val line = "${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())} H $message"
+        System.err.println(line)
+        synchronized(logBuffer) {
+            logBuffer.addLast(line)
+            logBytes += line.length + 1
+            while (logBytes > MAX_LOG_BYTES && logBuffer.isNotEmpty()) {
+                logBytes -= logBuffer.removeFirst().length + 1
+            }
+        }
+    }
 
-    private fun log(message: String) =
-        System.err.println("${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())} H $message")
+    private fun readLogs(): String = synchronized(logBuffer) {
+        if (logBuffer.isEmpty()) "" else logBuffer.joinToString("\n", postfix = "\n")
+    }
 
     private fun ok(socket: Socket) = socket.getOutputStream().write("ok\n".toByteArray())
 
     /**
-     * `pm install` from the socket, as shell: no install prompt. Android only lets it replace One
+     * `pm install` from the socket, as shell: no install prompt. Verifies the APK's package name
+     * is [RECORDER_PACKAGE] before invoking `pm install`, and Android only lets it replace One
      * Recorder with an APK signed by the same key. Installing ends One Recorder's process, so it
      * rarely reads the ok; the new version starts the helper again (MY_PACKAGE_REPLACED).
      */
-    private fun install(socket: Socket, size: Long) {
+    private fun install(socket: Socket, size: Long, context: Context?) {
         socket.soTimeout = 30_000
-        val pm = try {
-            ProcessBuilder("/system/bin/pm", "install", "-r", "-S", size.toString()).redirectErrorStream(true).start()
-        } catch (e: IOException) {
-            log("install: pm didn't start: $e")
+        val tmp = runCatching { File.createTempFile("one-recorder-upd-", ".apk") }.getOrElse {
+            log("install: temp file failed: $it")
             return
         }
         try {
-            pm.outputStream.use { out ->
+            tmp.outputStream().use { out ->
                 val input = socket.getInputStream()
                 val buffer = ByteArray(64 * 1024)
                 var left = size
@@ -176,13 +196,21 @@ object ShellMain {
                     left -= n
                 }
             }
+            @Suppress("DEPRECATION")
+            val pkg = context?.packageManager?.getPackageArchiveInfo(tmp.absolutePath, 0)?.packageName
+            if (pkg != null && pkg != RECORDER_PACKAGE) {
+                log("install: refused unexpected package $pkg")
+                return
+            }
+            val pm = ProcessBuilder("/system/bin/pm", "install", "-r", tmp.absolutePath).redirectErrorStream(true).start()
             val result = pm.inputStream.bufferedReader().readText()
             val done = pm.waitFor() == 0 && "Success" in result
             log("install: ${if (done) "done" else result.trim().take(200)}")
             if (done) ok(socket)
         } catch (e: IOException) {
             log("install failed: $e")
-            pm.destroy()
+        } finally {
+            tmp.delete()
         }
     }
 

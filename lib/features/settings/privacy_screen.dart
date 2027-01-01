@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/crash_reporting.dart';
+import '../../core/prefs/dialer_prefs.dart';
 import '../../core/security/app_lock.dart';
 import '../../core/telecom/telecom_bridge.dart';
 import '../../l10n/l10n.dart';
@@ -70,11 +72,22 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           child: Text(l10n.appLockCalls, style: TextStyle(fontSize: 13, color: context.palette.textSecondary)),
         ),
         OneUIGroupCard(
+          margin: const EdgeInsets.only(bottom: 20),
           items: [
             OneUIGroupItem(
               title: l10n.privateVault,
               subtitle: l10n.privateVaultSubtitle,
               onTap: () => PrivateVault.open(context),
+            ),
+          ],
+        ),
+        OneUIGroupCard(
+          items: [
+            switchRow(
+              l10n.crashUsageReports,
+              DialerPrefs.instance.telemetry,
+              (on) => setTelemetryEnabled(on),
+              subtitle: l10n.crashUsageReportsSubtitle,
             ),
           ],
         ),

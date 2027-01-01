@@ -5121,6 +5121,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use your fingerprint, face or screen lock to open it'**
   String get appLockedHint;
+
+  /// No description provided for @crashUsageReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash & usage reports'**
+  String get crashUsageReports;
+
+  /// No description provided for @crashUsageReportsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send anonymous crash, slowdown and usage data to help fix bugs'**
+  String get crashUsageReportsSubtitle;
 }
 
 class _AppLocalizationsDelegate

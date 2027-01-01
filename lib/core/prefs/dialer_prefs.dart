@@ -781,4 +781,14 @@ class DialerPrefs {
   Future<String?> getAutoUpdateCheck() => _prefs.getString('auto_update_check');
 
   Future<void> setAutoUpdateCheck(String mode) => _prefs.setString('auto_update_check', mode);
+
+  /// Settings › Privacy & security › Crash & usage reports (on by default).
+  final ValueNotifier<bool> telemetry = ValueNotifier(true);
+
+  Future<bool> telemetryEnabled() async => telemetry.value = await _prefs.getBool('telemetry_enabled') ?? true;
+
+  Future<void> setTelemetryEnabled(bool value) async {
+    telemetry.value = value;
+    await _prefs.setBool('telemetry_enabled', value);
+  }
 }

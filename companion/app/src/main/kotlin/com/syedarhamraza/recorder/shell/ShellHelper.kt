@@ -302,25 +302,21 @@ object ShellHelper {
         val port = 20_000 + random.nextInt(40_000)
         val apk = context.applicationInfo.sourceDir
         prefs(context).edit().putInt(PORT, port).putString(TOKEN, token).putString(APK, apk).commit()
-        // The log of the helper that ended, before this start adds to it; then it's cut to its last 128 KB.
-        fetchHelperLog(context, adb)
-        val log = ShellMain.LOG_PATH
-        // adbd kills the shell's process group when a plain shell: command returns, before a
-        // background job even starts: setsid moves the helper out, and the sleep lets it get there.
+        // Pass the bearer token via stdin (not argv) so it isn't exposed in process listings,
+        // and keep logs in memory rather than /data/local/tmp.
         adb.shell(
-            "tail -c 131072 $log > $log.new 2>/dev/null; mv $log.new $log; " +
-                "CLASSPATH='$apk' setsid app_process /system/bin ${ShellMain::class.java.name} $port $token '$apk' " +
-                "</dev/null >/dev/null 2>>$log & sleep 1",
+            "setsid sh -c \"printf '%s\\\\n' '$token' | CLASSPATH='$apk' app_process /system/bin ${ShellMain::class.java.name} $port '$apk' >/dev/null 2>&1\" & sleep 1",
         )
-        return waitUntilRunning(context).also { if (!it) RecLog.w("helper didn't answer after its start") }
+        return waitUntilRunning(context).also { ok ->
+            if (ok) fetchHelperLog(context) else RecLog.w("helper didn't answer after its start")
+        }
     }
 
     /**
-     * Saves the helper's log ([ShellMain.LOG_PATH], which only shell can read) into One Recorder's
-     * logs: over Wireless debugging when [adb] is connected, else from the running helper. Blocks.
+     * Saves the helper's in-memory log into One Recorder's logs over the authenticated loopback socket. Blocks.
      */
-    fun fetchHelperLog(context: Context, adb: Adb? = null) {
-        val text = if (adb != null) adb.shell("cat ${ShellMain.LOG_PATH} 2>/dev/null") else readHelperLog(context)
+    fun fetchHelperLog(context: Context, @Suppress("UNUSED_PARAMETER") adb: Adb? = null) {
+        val text = readHelperLog(context)
         if (!text.isNullOrBlank()) runCatching { RecLog.helperFile(context).writeText(RecLog.mask(text)) }
     }
 

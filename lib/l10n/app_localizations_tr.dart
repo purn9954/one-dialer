@@ -2888,4 +2888,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get appLockedHint =>
       'Açmak için parmak izi, yüz veya ekran kilidini kullanın';
+
+  @override
+  String get crashUsageReports => 'Çökme ve kullanım raporları';
+
+  @override
+  String get crashUsageReportsSubtitle => 'Hataları düzeltmeye yardımcı olmak için anonim çökme, yavaşlama ve kullanım verileri gönder';
 }
