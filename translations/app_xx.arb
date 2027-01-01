@@ -834,5 +834,7 @@
   "vaultImport": "Import into vault",
   "vaultExportMessage": "The exported file isn't encrypted: anyone who has it can read these contacts.",
   "vaultUninstallNote": "The vault is kept only on this phone, encrypted, and is never backed up. Uninstalling One Dialer or clearing its data deletes it, so export it first.",
-  "appLockedHint": "Use your fingerprint, face or screen lock to open it"
+  "appLockedHint": "Use your fingerprint, face or screen lock to open it",
+  "crashUsageReports": "Crash & usage reports",
+  "crashUsageReportsSubtitle": "Send anonymous crash, slowdown and usage data to help fix bugs"
 }
