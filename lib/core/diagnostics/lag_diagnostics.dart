@@ -145,6 +145,19 @@ class LagDiagnostics with WidgetsBindingObserver {
     unawaited(flush());
   }
 
+  /// Disables lag diagnostics and tears down frame/pointer observers when the user opts out.
+  Future<void> stop() async {
+    if (!_enabled) return;
+    _enabled = false;
+    _timer?.cancel();
+    _timer = null;
+    _windows.clear();
+    WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.removeTimingsCallback(_frames);
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_pointer);
+    await _invoke<bool>('register', {'enabled': false});
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _resumed = state == AppLifecycleState.resumed;

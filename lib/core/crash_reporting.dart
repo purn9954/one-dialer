@@ -13,6 +13,9 @@ import 'prefs/dialer_prefs.dart';
 import 'telecom/telecom_bridge.dart';
 
 final _started = Completer<void>();
+bool _firebaseAvailable = false;
+bool _telemetryAllowed = true;
+String _engine = 'main';
 
 /// Completes once [initCrashReporting] has started Firebase (or found it unavailable); never in
 /// tests, which don't start it.
@@ -27,7 +30,9 @@ Future<void> get crashReportingStarted => _started.future;
 /// Firebase itself starts only once the app has opened (or the call screen has), 5 seconds after the
 /// first frame: on slow phones it took the processor from both.
 Future<void> initCrashReporting({String engine = 'main'}) async {
-  const enabled = !kDebugMode || bool.fromEnvironment('TELEMETRY_IN_DEBUG');
+  _engine = engine;
+  const buildEnabled = !kDebugMode || bool.fromEnvironment('TELEMETRY_IN_DEBUG');
+  _telemetryAllowed = buildEnabled && await DialerPrefs.instance.telemetryEnabled();
   // Errors until then are printed here, and sent once it's up ([_send]).
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
@@ -43,7 +48,8 @@ Future<void> initCrashReporting({String engine = 'main'}) async {
     await Future<void>.delayed(const Duration(seconds: 5));
     await TelecomBridge.instance.startReporting();
     await Firebase.initializeApp();
-    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(enabled); // before what waited is sent
+    _firebaseAvailable = true;
+    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(_telemetryAllowed); // before what waited is sent
   } catch (error) {
     if (kDebugMode) debugPrint('Crash reporting off: $error');
     return;
@@ -52,22 +58,41 @@ Future<void> initCrashReporting({String engine = 'main'}) async {
   }
   final crashlytics = FirebaseCrashlytics.instance;
   // Analytics' own automatic events only (installs, sessions, engagement); the app logs none.
-  await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(enabled);
+  await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(_telemetryAllowed);
   FlutterError.onError = (details) => crashlytics.recordFlutterFatalError(scrubDetails(details));
   PlatformDispatcher.instance.onError = (error, stack) {
     crashlytics.recordError(scrubForReport(error), stack, fatal: true);
     return true;
   };
   if (engine == 'main') reportChoices();
-  await LagDiagnostics.instance.start(engine: engine, enabled: enabled);
+  await LagDiagnostics.instance.start(engine: engine, enabled: _telemetryAllowed);
+}
+
+/// Updates user telemetry consent at runtime (Settings › Privacy & security).
+Future<void> setTelemetryEnabled(bool on) async {
+  const buildEnabled = !kDebugMode || bool.fromEnvironment('TELEMETRY_IN_DEBUG');
+  await DialerPrefs.instance.setTelemetryEnabled(on);
+  _telemetryAllowed = buildEnabled && on;
+  if (!_firebaseAvailable) return;
+  await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(_telemetryAllowed);
+  await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(_telemetryAllowed);
+  if (_telemetryAllowed) {
+    await LagDiagnostics.instance.start(engine: _engine, enabled: true);
+  } else {
+    await LagDiagnostics.instance.stop();
+  }
 }
 
 /// Sees every report as it's made; tests have no Firebase to look in.
 @visibleForTesting
 void Function(String report)? onReport;
 
-void _send(Future<void> Function(FirebaseCrashlytics) send) =>
-    unawaited(crashReportingStarted.then((_) => send(FirebaseCrashlytics.instance)).catchError((_) {}));
+void _send(Future<void> Function(FirebaseCrashlytics) send) {
+  if (!_telemetryAllowed) return;
+  unawaited(crashReportingStarted.then((_) {
+    if (_telemetryAllowed) return send(FirebaseCrashlytics.instance);
+  }).catchError((_) {}));
+}
 
 /// Adds a line to the log that goes with the next crash, problem or Report lag, to show what led up
 /// to it. Say what happened, never what a number or name was (long numbers are masked regardless).

@@ -27,12 +27,13 @@ object AppLock {
     fun available(context: Context): Boolean =
         context.getSystemService(KeyguardManager::class.java).isDeviceSecure
 
-    /** Hides the app from the recents thumbnail (and, before Android 13, from screenshots). */
+    /** Hides the app from the recents thumbnail and blocks screenshots while App lock is on. */
     fun setSecure(activity: Activity, on: Boolean) {
         secure = on
         if (Build.VERSION.SDK_INT >= 33) {
             activity.setRecentsScreenshotEnabled(!on)
-        } else if (on) {
+        }
+        if (on) {
             activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         } else {
             activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)

@@ -34,4 +34,14 @@ class UpdatesTest {
         assertFalse(Updates.newer("1.0.1-beta.1", "1.0.1"))
         assertFalse(Updates.newer("1.0.0", "1.0.1-beta.1"))
     }
+
+    @Test
+    fun onlyHttpsGithubDownloadUrlsAreTrusted() {
+        assertTrue(Updates.isTrustedUrl("https://github.com/syedarhamraza/one-dialer/releases/download/v1.0.0/one-dialer-recorder.apk"))
+        assertTrue(Updates.isTrustedUrl("https://objects.githubusercontent.com/github-production-release-asset/123"))
+        assertFalse(Updates.isTrustedUrl("http://github.com/syedarhamraza/one-dialer/releases/download/v1.0.0/one-dialer-recorder.apk"))
+        assertFalse(Updates.isTrustedUrl("https://evil.example.com/one-dialer-recorder.apk"))
+        assertFalse(Updates.isTrustedUrl("https://notgithub.com/one-dialer-recorder.apk"))
+        assertFalse(Updates.isTrustedUrl(null))
+    }
 }

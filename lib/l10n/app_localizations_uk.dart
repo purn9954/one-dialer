@@ -2945,4 +2945,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get appLockedHint =>
       'Щоб відкрити, скористайтеся відбитком пальця, обличчям або блокуванням екрана';
+
+  @override
+  String get crashUsageReports => 'Звіти про збої та використання';
+
+  @override
+  String get crashUsageReportsSubtitle => 'Надсилати анонімні дані про збої, уповільнення та використання для виправлення помилок';
 }

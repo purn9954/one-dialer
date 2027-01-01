@@ -241,7 +241,8 @@ class SetupActivity : Activity() {
             } + listOfNotNull(if (!helper.ok) usbRow() else if (portOpen) portRow() else null) +
                 (if (paired) pairedRows() else listOf(page.row(getString(R.string.auto_pair), getString(R.string.auto_pair_detail)) {
                 // Once One Recorder holds WRITE_SECURE_SETTINGS (pairing again) it turns the service on itself.
-                if (!(ShellHelper.canRestart(this) && PairingAccessibilityService.enable(this))) {
+                if (!(ShellHelper.canRestart(this) && PairingAccessibilityService.enable(this, userConfirmed = true))) {
+                    PairingAccessibilityService.expectManualEnable(this)
                     startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                 }
             })), header = getString(R.string.section_setup))

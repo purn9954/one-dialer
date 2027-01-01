@@ -66,12 +66,21 @@ object Updates {
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    /** Only HTTPS URLs on GitHub's release domains are accepted for update downloads. */
+    fun isTrustedUrl(url: String?): Boolean {
+        if (url.isNullOrBlank()) return false
+        val parsed = runCatching { URL(url) }.getOrNull() ?: return false
+        if (parsed.protocol != "https") return false
+        val host = parsed.host.lowercase()
+        return host == "github.com" || host.endsWith(".githubusercontent.com")
+    }
+
     /** The last check's newer release, if any. */
     fun available(context: Context): Release? {
         val prefs = prefs(context)
         // version() again: 1.3.1's check saved the whole tag ("recorder-v1.4.0") before the update to 1.4.0.
         val version = prefs.getString(VERSION, null)?.let(::version) ?: return null
-        val url = prefs.getString(URL_KEY, null) ?: return null
+        val url = prefs.getString(URL_KEY, null)?.takeIf(::isTrustedUrl) ?: return null
         return Release(version, url, prefs.getString(NOTES, "") ?: "").takeIf { newer(version, base(BuildConfig.VERSION_NAME)) }
     }
 
@@ -83,6 +92,7 @@ object Updates {
         val assets = json.getJSONArray("assets")
         val url = (0 until assets.length()).map(assets::getJSONObject)
             .firstOrNull { it.optString("name") == ASSET }?.getString("browser_download_url")
+            ?.takeIf(::isTrustedUrl)
         prefs(context).edit().putLong(CHECKED, System.currentTimeMillis())
             .putString(VERSION, version(json.getString("tag_name"))).putString(URL_KEY, url)
             .putString(NOTES, json.optString("body")).apply()
@@ -94,6 +104,7 @@ object Updates {
 
     /** Downloads [release]'s APK into the cache; null if that failed. Android checks its signature on install. */
     fun download(context: Context, release: Release): File? = runCatching {
+        check(isTrustedUrl(release.url)) { "untrusted update url" }
         val file = File(context.cacheDir, "update.apk")
         get(release.url).use { input ->
             file.outputStream().use { out ->

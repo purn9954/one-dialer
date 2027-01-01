@@ -2877,4 +2877,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appLockedHint =>
       'Use your fingerprint, face or screen lock to open it';
+
+  @override
+  String get crashUsageReports => 'Crash & usage reports';
+
+  @override
+  String get crashUsageReportsSubtitle => 'Send anonymous crash, slowdown and usage data to help fix bugs';
 }

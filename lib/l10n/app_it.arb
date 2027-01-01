@@ -834,5 +834,7 @@
   "vaultImport": "Importa nell'archivio",
   "vaultExportMessage": "Il file esportato non è crittografato: chiunque lo abbia può leggere questi contatti.",
   "vaultUninstallNote": "L'archivio resta solo su questo telefono, crittografato, e non viene mai incluso nei backup. Disinstallare One Dialer o cancellarne i dati lo elimina: esportalo prima.",
-  "appLockedHint": "Usa impronta, volto o blocco schermo per aprirlo"
+  "appLockedHint": "Usa impronta, volto o blocco schermo per aprirlo",
+  "crashUsageReports": "Segnalazioni di arresti anomali e utilizzo",
+  "crashUsageReportsSubtitle": "Invia dati anonimi su arresti anomali, rallentamenti e utilizzo per correggere i bug"
 }

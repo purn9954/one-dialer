@@ -728,7 +728,14 @@ class CallBridge(private val context: Context, messenger: BinaryMessenger, priva
             page == "contactsStorage" -> android.content.Intent("android.provider.action.SET_DEFAULT_ACCOUNT")
             page == "googleContactsSync" -> android.content.Intent("com.google.android.gms.people.sync.CONTACTS_SYNC_SETTINGS")
                 .setPackage("com.google.android.gms")
-            page != null && page.startsWith("url:") -> android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(page.removePrefix("url:")))
+            page != null && page.startsWith("url:") -> {
+                val uri = Uri.parse(page.removePrefix("url:"))
+                if (uri.scheme?.lowercase() !in setOf("http", "https")) {
+                    result.error("INVALID_URL", "url", null)
+                    return
+                }
+                android.content.Intent(android.content.Intent.ACTION_VIEW, uri)
+            }
             else -> android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))
         }.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         val intents = when (page) {

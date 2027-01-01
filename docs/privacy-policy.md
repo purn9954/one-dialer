@@ -87,6 +87,7 @@ Pending diagnostics are stored privately on the phone, excluded from backups, fo
 ## Your choices
 
 - **Permissions:** turn off any of One Dialer's permissions at any time in Settings › Apps › One Dialer › Permissions. Features that need a permission ask for it again when you use them.
+- **Crash & usage reports:** turn off crash, slowdown and usage reporting at any time in Settings › Privacy & security › Crash & usage reports.
 - **Data on your phone:** clearing One Dialer's storage, or uninstalling it, deletes everything the app keeps on your phone, the private vault included. A backup file you saved stays where you put it.
 - **Reports kept by Google:** they carry no name, phone number or account, only the random IDs described above, so they don't identify you. Google deletes them by itself after the times in the table.
 - **Questions:** write to arhamraza399@gmail.com.

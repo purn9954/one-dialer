@@ -2937,4 +2937,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get appLockedHint =>
       'Откройте с помощью отпечатка, лица или блокировки экрана';
+
+  @override
+  String get crashUsageReports => 'Отчёты о сбоях и использовании';
+
+  @override
+  String get crashUsageReportsSubtitle => 'Отправлять анонимные данные о сбоях, замедлениях и использовании для исправления ошибок';
 }

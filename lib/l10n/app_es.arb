@@ -834,5 +834,7 @@
   "vaultImport": "Importar a la caja",
   "vaultExportMessage": "El archivo exportado no está cifrado: quien lo tenga puede leer estos contactos.",
   "vaultUninstallNote": "La caja se guarda solo en este teléfono, cifrada, y nunca se incluye en copias de seguridad. Desinstalar One Dialer o borrar sus datos la elimina, así que expórtala antes.",
-  "appLockedHint": "Usa tu huella, cara o bloqueo de pantalla para abrirlo"
+  "appLockedHint": "Usa tu huella, cara o bloqueo de pantalla para abrirlo",
+  "crashUsageReports": "Informes de fallos y uso",
+  "crashUsageReportsSubtitle": "Enviar datos anónimos de fallos, lentitud y uso para ayudar a corregir errores"
 }
